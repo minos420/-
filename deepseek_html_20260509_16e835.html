@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>动画库对决：Anime.js vs GSAP | 技术选型参考</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f5f7fc 0%, #eef2f7 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, 'Noto Sans', sans-serif;
+            padding: 2rem 1.5rem;
+            color: #1a2c3e;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 头部区域 */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1f2b3c, #2c3e66);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero .sub {
+            font-size: 1.2rem;
+            color: #4a627a;
+            max-width: 720px;
+            margin: 0 auto;
+            border-bottom: 2px solid rgba(74, 98, 122, 0.2);
+            display: inline-block;
+            padding-bottom: 0.5rem;
+        }
+
+        .badge-group {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.2rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(4px);
+            padding: 0.4rem 1rem;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #2c3e50;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* 双卡片对比 */
+        .card-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 280px;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+            transition: all 0.25s ease;
+            border: 1px solid rgba(255,255,255,0.6);
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 28px 38px -14px rgba(0,0,0,0.15);
+            background: rgba(255,255,255,0.95);
+        }
+
+        .card-header {
+            padding: 1.8rem 1.8rem 1rem;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .card-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .anime-badge {
+            background: #ff7e5e;
+            background: linear-gradient(135deg, #ff9966, #ff5e62);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .gsap-badge {
+            background: linear-gradient(135deg, #88d3ce, #6e45e2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .tagline {
+            font-size: 0.9rem;
+            color: #5f7f9e;
+            margin-top: 0.5rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .card-content {
+            padding: 1.8rem;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin: 1rem 0 1.5rem;
+        }
+
+        .feature-list li {
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .feature-list li::before {
+            content: "✨";
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .spec-list {
+            background: #f0f4f9;
+            border-radius: 1.2rem;
+            padding: 1rem 1.2rem;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+
+        .spec-list p {
+            margin: 0.4rem 0;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            border-bottom: 1px dashed rgba(0,0,0,0.1);
+            padding: 0.3rem 0;
+        }
+        .spec-list strong {
+            font-weight: 600;
+            color: #1f3b4c;
+        }
+
+        .pro-con {
+            margin-top: 1.5rem;
+        }
+
+        .pro, .con {
+            margin: 1rem 0;
+            padding-left: 1rem;
+            border-left: 4px solid;
+        }
+        .pro { border-left-color: #2b9348; }
+        .con { border-left-color: #e85d04; }
+
+        .pro strong, .con strong {
+            font-weight: 700;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        .link-icon {
+            margin-top: 1.5rem;
+            text-align: right;
+        }
+        .link-icon a {
+            text-decoration: none;
+            font-weight: 500;
+            color: #2c5f8a;
+            font-size: 0.85rem;
+            background: rgba(44,95,138,0.1);
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            transition: 0.2s;
+        }
+        .link-icon a:hover {
+            background: #2c5f8a;
+            color: white;
+        }
+
+        /* 对比表格区 */
+        .table-section {
+            background: white;
+            border-radius: 2rem;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.05);
+            border: 1px solid #e9edf2;
+        }
+        .table-section h3 {
+            font-size: 1.6rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+        .comparison-table th, .comparison-table td {
+            text-align: left;
+            padding: 1rem 0.8rem;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+        .comparison-table th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #0f2b3d;
+            width: 20%;
+        }
+        .comparison-table td:first-child, .comparison-table th:first-child {
+            padding-left: 0;
+        }
+        .comparison-table td {
+            color: #2c3e50;
+        }
+        .lib-highlight {
+            font-weight: 700;
+            background: #fef9e3;
+            border-radius: 20px;
+            padding: 0.2rem 0.8rem;
+            display: inline-block;
+        }
+
+        /* 建议卡片 */
+        .advice-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin: 2rem 0 1rem;
+        }
+        .advice-card {
+            background: #ffffffdd;
+            backdrop-filter: blur(4px);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: 0.2s;
+        }
+        .advice-card h4 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .advice-card ul {
+            padding-left: 1.2rem;
+            margin: 0.8rem 0;
+        }
+        .advice-card li {
+            margin: 0.5rem 0;
+            line-height: 1.4;
+        }
+
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #6f8eac;
+            border-top: 1px solid #ced9e5;
+            padding-top: 2rem;
+        }
+
+        @media (max-width: 780px) {
+            body {
+                padding: 1.2rem;
+            }
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .advice-grid {
+                grid-template-columns: 1fr;
+            }
+            .comparison-table th, .comparison-table td {
+                display: block;
+                width: 100%;
+            }
+            .comparison-table tr {
+                display: block;
+                margin-bottom: 1rem;
+                border-bottom: 2px solid #e2e8f0;
+            }
+            .comparison-table th {
+                background: none;
+                padding-bottom: 0.2rem;
+            }
+        }
+        .icon-small {
+            font-size: 1.2rem;
+        }
+        hr {
+            margin: 1rem 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, #cbd5e1, transparent);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1>🎬 Anime.js vs GSAP</h1>
+        <div class="sub">精致轻量级 · 工业级旗舰 · 动效库全面对比</div>
+        <div class="badge-group">
+            <span class="badge">⚡ 极致轻量</span>
+            <span class="badge">🎯 毫秒级控制</span>
+            <span class="badge">🛠️ 复杂序列</span>
+            <span class="badge">📦 模块化友好</span>
+        </div>
+    </div>
+
+    <!-- 双卡片概览 (核心特质) -->
+    <div class="card-row">
+        <!-- anime.js 卡片 -->
+        <div class="card">
+            <div class="card-header">
+                <h2><span>🌸</span> <span class="anime-badge">Anime.js</span></h2>
+                <div class="tagline">
+                    <span>✨ 轻量级 JavaScript 动画引擎</span>
+                    <span>🎨 极简声明的艺术</span>
+                </div>
+                <div class="tagline" style="font-size:0.8rem; margin-top: 6px;">
+                    <a href="https://animejs.cn/" target="_blank" style="color:#ff6b4a; text-decoration:none;">animejs.cn ↗</a>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="spec-list">
+                    <p><strong>📦 体积 (gzip)</strong> <span>核心 ~6KB / 全功能 17-27KB / 按需最低 0.22KB</span></p>
+                    <p><strong>🧠 学习曲线</strong> <span>🌱 平缓 · 新手友好</span></p>
+                    <p><strong>⚙️ 核心功能</strong> <span>交错动画、时间轴、SVG、弹簧物理、滚动观察器</span></p>
+                    <p><strong>🚀 复杂度上限</strong> <span>中低复杂度，适合 UI 动效 / 营销落地页</span></p>
+                    <p><strong>📚 社区生态</strong> <span>活跃，但规模小于 GSAP</span></p>
+                    <p><strong>📄 许可协议</strong> <span>MIT · 完全免费商用</span></p>
+                </div>
+
+                <div class="pro-con">
+                    <div class="pro">
+                        <strong>✅ 优点</strong><br>
+                        • 极致轻量，对打包体积极度友好<br>
+                        • 声明式API，语法优雅（anime({})）<br>
+                        • 内置交错、滚动触发、SVG路径动画，开箱即用<br>
+                        • 弹簧物理效果自然流畅<br>
+                        • 模块化支持完美 Tree Shaking
+                    </div>
+                    <div class="con">
+                        <strong>⚠️ 缺点</strong><br>
+                        • 社区生态相对有限，高级插件依赖社区方案<br>
+                        • 复杂时间轴编排能力弱于 GSAP<br>
+                        • 缺乏官方插件体系，扩展性受限<br>
+                        • 大批量并发动画调试可能棘手
+                    </div>
+                </div>
+                <div class="link-icon">
+                    <a href="https://animejs.cn/documentation/" target="_blank">📖 官方文档 →</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- GSAP 卡片 -->
+        <div class="card">
+            <div class="card-header">
+                <h2><span>🚀</span> <span class="gsap-badge">GSAP (GreenSock)</span></h2>
+                <div class="tagline">
+                    <span>🎯 工业级动画标准</span>
+                    <span>⏱️ 精准时间轴 & 丰富插件</span>
+                </div>
+                <div class="tagline" style="font-size:0.8rem;">
+                    <a href="https://gsap.com/showcase/" target="_blank" style="color:#6e45e2; text-decoration:none;">gsap.com/showcase ↗</a>
+                </div>
+            </div>
+            <div class="card-content">
+                <div class="spec-list">
+                    <p><strong>📦 体积 (gzip)</strong> <span>核心库 ~12-25KB · 也支持按需引入</span></p>
+                    <p><strong>🧠 学习曲线</strong> <span>📈 中等偏高，功能丰富需系统掌握</span></p>
+                    <p><strong>⚙️ 核心功能</strong> <span>时间轴、ScrollTrigger、MorphSVG、DrawSVG、惯性插件等</span></p>
+                    <p><strong>🚀 复杂度上限</strong> <span>极高 · 企业级动效 / 品牌互动 / 复杂转场</span></p>
+                    <p><strong>📚 社区生态</strong> <span>🌍 庞大（超1100w站点）、活跃论坛/Discord、海量资源</span></p>
+                    <p><strong>📄 许可协议</strong> <span>“No Charge”免费许可 (2025年起个人/商业免费，特定商业用途需咨询)</span></p>
+                </div>
+
+                <div class="pro-con">
+                    <div class="pro">
+                        <strong>✅ 优点</strong><br>
+                        • 业界标杆性能与稳定性，毫秒级精准控制<br>
+                        • 插件生态无敌：ScrollTrigger 滚动视差 / MorphSVG 形变<br>
+                        • 完美兼容各种浏览器与框架 (React/Vue/Angular)<br>
+                        • 时间轴编排能力极强，支持复杂序列和逆向控制<br>
+                        • 社区资源丰富，企业级项目首选保障
+                    </div>
+                    <div class="con">
+                        <strong>⚠️ 缺点</strong><br>
+                        • 相对体积稍大（但已优化）<br>
+                        • 学习曲线略陡，掌握全部特性需要投入时间<br>
+                        • 许可模式特殊（非传统MIT），不过对绝大多数开发者完全免费<br>
+                        • 部分高级插件历史上曾需Club GreenSock会员（现在核心&高级插件对所有人免费）
+                    </div>
+                </div>
+                <div class="link-icon">
+                    <a href="https://gsap.com/docs/v3/" target="_blank">📘 官方文档 →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 详细对比表格 (关键维度深度对比) -->
+    <div class="table-section">
+        <h3>📊 关键维度详细对比</h3>
+        <table class="comparison-table">
+            <thead>
+                <tr><th>维度</th><th>🎨 Anime.js</th><th>⚙️ GSAP</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>🎯 核心优势</td><td>轻量极简，专注核心动画，代码优雅</td><td>功能完备，插件生态，极致性能与精准时间轴</td></tr>
+                <tr><td>📦 包体积 (gzip)</td><td>核心约 6KB，全功能 17-27KB，支持细粒度导入</td><td>核心包 12-25KB，可按需加载模块，体积控制出色</td></tr>
+                <tr><td>📖 学习成本</td><td>低，声明式配置，5分钟上手</td><td>中等偏高，但官方教程丰富，掌握后生产力极高</td></tr>
+                <tr><td>🕹️ 复杂动画编排</td><td>支持时间轴 `.add`，适合中小型序列</td><td>强大 Timeline 及嵌套，可精确控制 multithreaded 复杂场景</td></tr>
+                <tr><td>🎞️ 滚动触发</td><td>内置 Scroll Observer (轻量滚监)</td><td>ScrollTrigger 插件，最完善的滚动驱动生态</td></tr>
+                <tr><td>🖌️ SVG 动画</td><td>原生支持路径描边、变形、运动路径</td><td>MorphSVG、DrawSVG 插件提供极致变形和绘制动画</td></tr>
+                <tr><td>🌱 社区/生态</td><td>中等活跃，GitHub 3k+ stars，有高质量资源</td><td>超 1100w 网站使用，官方论坛、大量codepen示例</td></tr>
+                <tr><td>🔧 插件扩展性</td><td>无官方插件体系，可自行封装</td><td>强大的插件架构，官方维护十余种高级插件</td></tr>
+                <tr><td>📜 开源许可</td><td>MIT，无忧商用</td><td>“No Charge”免费许可 (2025年Webflow收购后个人/商业项目免费；若产品向多位用户收费或与Webflow竞争需特殊授权)</td></tr>
+                <tr><td>📱 框架集成</td><td>可与任何框架搭配，轻量集成</td><td>官方提供 React/Vue 钩子，社区最佳实践丰富</td></tr>
+            </tbody>
+        </table>
+        <div style="font-size:0.8rem; margin-top: 1rem; background:#f4f9fe; padding:0.6rem 1rem; border-radius: 1rem;">
+            💡 注意：GSAP 自2025年起核心库及几乎所有高级插件对个人及商业项目免费开放 (包括ScrollTrigger、MorphSVG等)，无需付费许可，仅极少数商业分发场景有额外限定，绝大多数开发者均可自由使用。
+        </div>
+    </div>
+
+    <!-- 适用场景建议 (选择指南) -->
+    <div class="advice-grid">
+        <div class="advice-card">
+            <h4>🌸 适合 Anime.js 的场景</h4>
+            <ul>
+                <li>✔ 项目对首屏加载和最终包体积极度敏感 (营销页/广告落地页)</li>
+                <li>✔ 追求代码简洁优雅，快速实现动效点缀</li>
+                <li>✔ 核心动画需求为：交错、弹动、路径跟随，且不需要过多复杂编排</li>
+                <li>✔ 中小型项目，团队希望零成本学习曲线</li>
+                <li>✔ 个人作品集/博客/开源库，需要 MIT 协议无负担</li>
+            </ul>
+            <div style="background:#ffefe5; border-radius: 1rem; padding:0.6rem; margin-top:0.8rem;">
+                🧪 典型场景：按钮交互动效、加载过渡、图表数据可视化入场、滚动时淡入淡出。
+            </div>
+        </div>
+        <div class="advice-card">
+            <h4>🚀 适合 GSAP 的场景</h4>
+            <ul>
+                <li>✔ 大型商业项目 / 品牌官网 / 叙事式滚动体验</li>
+                <li>✔ 需要复杂时间轴协调数十个动画元素</li>
+                <li>✔ 依赖滚动视差、路径变形、绘制描边等高级特效</li>
+                <li>✔ 追求极致性能和跨浏览器稳定性，企业级验收标准</li>
+                <li>✔ 需要成熟社区支持，随时能找到解决方案和专业人员</li>
+            </ul>
+            <div style="background:#eaf7ff; border-radius: 1rem; padding:0.6rem; margin-top:0.8rem;">
+                🎬 典型场景：整站滚动故事、产品3D式交互、多步骤引导动画、复杂游戏化界面。
+            </div>
+        </div>
+    </div>
+
+    <!-- 额外特性 / 使用思路 -->
+    <div style="background: white; border-radius: 1.5rem; padding: 1.5rem; margin: 1rem 0 1.5rem; border:1px solid #eef2f8;">
+        <h3 style="display: flex; gap: 0.5rem; align-items: center;">🧩 <span>互补关系说明</span></h3>
+        <p style="margin-bottom: 0.75rem; line-height: 1.5;">Anime.js 与 CSS 动画库（如 Animate.css）是互补关系，专注于 JS 驱动的交互复杂动效；而 GSAP 则更像一个完备的动画操作系统。在实际项目中可以混合策略：简单入场使用 CSS，核心交互采用 GSAP；若项目体量中等且强调轻量，Anime.js 足够惊艳。</p>
+        <hr>
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; margin-top: 1rem;">
+            <div><span style="font-weight: 700;">✨ Anime.js 亮点 demo：</span><br>交错动画 + 弹跳物理 + SVG 路径移动</div>
+            <div><span style="font-weight: 700;">🎯 GSAP 杀手锏：</span><br>ScrollTrigger 驱动复杂场景 + 时间线精准回溯</div>
+            <div><span style="font-weight: 700;">💡 选型速查：</span><br>轻量/快速原型 → Anime.js； 复杂/交互密集型 → GSAP</div>
+        </div>
+    </div>
+
+    <footer>
+        <p>📌 内容基于最新版本特性分析 (2026) | Anime.js (MIT) – 极致轻量 | GSAP (“No Charge”免费许可) – 工业级王者</p>
+        <p>🎨 两款库均支持 ESM / UMD，现代工作流友好。实际项目请根据性能预算和动效复杂度权衡。</p>
+        <p style="margin-top: 0.6rem;">🔗 参考链接：<a href="https://animejs.cn/" target="_blank" style="color:#2c5f8a;">animejs.cn</a> | <a href="https://gsap.com/showcase/" target="_blank" style="color:#2c5f8a;">GSAP Showcase</a></p>
+    </footer>
+</div>
+</body>
+</html>
